@@ -1,4 +1,4 @@
-import { ALL_DOCUMENTS, type DocumentSpec } from './catalog';
+import { ALL_DOCUMENTS, allDocumentsFor, type DocumentSpec } from './catalog';
 import type { DocFile, DocStatus, DprDocuments, ExtraDocument } from './types';
 
 export const filesOf = (d: DprDocuments, key: string): DocFile[] => d.files[key] ?? [];
@@ -6,8 +6,8 @@ export const filesOf = (d: DprDocuments, key: string): DocFile[] => d.files[key]
 /** Extra documents added for this DPR, as optional document specs. */
 export const extraSpecs = (d: DprDocuments): DocumentSpec[] => (d.extra ?? []).map((x) => ({ ...x, requirement: 'Optional' as const }));
 
-/** The standard documents plus this DPR's extra ones. */
-export const allDocsOf = (d: DprDocuments): DocumentSpec[] => [...ALL_DOCUMENTS, ...extraSpecs(d)];
+/** The standard documents (requirements set for the work type) plus this DPR's extra ones. */
+export const allDocsOf = (d: DprDocuments, workType?: string): DocumentSpec[] => [...(workType ? allDocumentsFor(workType) : ALL_DOCUMENTS), ...extraSpecs(d)];
 
 const nameOf = (d: DprDocuments, key: string) => allDocsOf(d).find((s) => s.key === key)?.name ?? key;
 
@@ -35,15 +35,15 @@ export function countStatuses(d: DprDocuments) {
   return counts;
 }
 
-export function missingMandatory(d: DprDocuments): DocumentSpec[] {
-  return ALL_DOCUMENTS.filter((s) => s.requirement === 'Mandatory' && filesOf(d, s.key).length === 0);
+export function missingMandatory(d: DprDocuments, workType?: string): DocumentSpec[] {
+  return allDocumentsFor(workType).filter((s) => s.requirement === 'Mandatory' && filesOf(d, s.key).length === 0);
 }
 
 /** Changes made since the last submission. */
 export const changesSinceSubmit = (d: DprDocuments) => (d.submittedAt ? d.changes ?? [] : []);
 
 /** First submission needs every mandatory file; after that, any change can be sent as an update. */
-export const canSubmit = (d: DprDocuments) => missingMandatory(d).length === 0 && (!d.submittedAt || changesSinceSubmit(d).length > 0);
+export const canSubmit = (d: DprDocuments, workType?: string) => missingMandatory(d, workType).length === 0 && (!d.submittedAt || changesSinceSubmit(d).length > 0);
 
 const logged = (d: DprDocuments, text: string, now = new Date()): DprDocuments => (d.submittedAt ? { ...d, changes: [...(d.changes ?? []), { at: now.toISOString(), text }] } : d);
 
@@ -93,8 +93,8 @@ export function removeExtraDocument(d: DprDocuments, key: string): DprDocuments 
 }
 
 /** Submits the documents for DPR preparation: the first time, or again as an update listing what changed. */
-export function submit(d: DprDocuments, now = new Date()): DprDocuments {
-  if (!canSubmit(d)) return d;
+export function submit(d: DprDocuments, now = new Date(), workType?: string): DprDocuments {
+  if (!canSubmit(d, workType)) return d;
   const changes = changesSinceSubmit(d).map((c) => c.text);
   return { ...d, submittedAt: now.toISOString(), changes: [], submissions: [...(d.submissions ?? []), { at: now.toISOString(), changes }] };
 }

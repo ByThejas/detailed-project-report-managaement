@@ -168,7 +168,7 @@ export function BoqReview({ read, currentLines, onCancel, onImport }: BoqReviewP
         title={`Review BOQ import: ${read.fileName}`}
         subtitle={`${items.filter((i) => sheets.has(i.sheet)).length} items read for ${part} from the selected sheets. Nothing changes in the estimate until you import.`}
         action={
-          <button type="button" className="btn-ghost" onClick={onCancel} aria-label="Close review">
+          <button type="button" className="btn-ghost" onClick={onCancel} aria-label="Close review" title="Close review">
             <X className="h-4 w-4" aria-hidden />
           </button>
         }
@@ -369,7 +369,7 @@ export function BoqReview({ read, currentLines, onCancel, onImport }: BoqReviewP
                     {i.description || <span className="text-rose-700">(no description)</span>}
                   </td>
                   <td className="px-2 py-1.5">
-                    <input aria-label={`Unit, row ${i.row}`} value={i.unit} onChange={(e) => edit(i.id, { unit: e.target.value })} className="input h-7 px-1.5 text-[13px]" />
+                    <input aria-label={`Unit, row ${i.row}`} placeholder="Unit" value={i.unit} onChange={(e) => edit(i.id, { unit: e.target.value })} className="input h-7 px-1.5 text-[13px]" />
                   </td>
                   <td className="px-2 py-1.5">
                     <input

@@ -131,6 +131,7 @@ export function BoqTable({ section, estimate, onChange }: BoqTableProps) {
                   <td className="py-1.5 pl-4 pr-2">
                     <input
                       aria-label="Item number"
+                      placeholder="No."
                       value={l.code}
                       onChange={(e) => patch(l.id, { code: e.target.value })}
                       className="num -ml-[5px] h-7 w-14 rounded border border-transparent bg-transparent px-1 text-gray-600 hover:border-gray-200 focus:border-accent-500 focus:bg-white focus:outline-none"
@@ -160,6 +161,7 @@ export function BoqTable({ section, estimate, onChange }: BoqTableProps) {
                   <td className="px-2 py-1.5">
                     <input
                       aria-label={`Unit of ${l.code}`}
+                      placeholder="Unit"
                       value={l.unit}
                       onChange={(e) => patch(l.id, { unit: e.target.value })}
                       className="-ml-[5px] h-7 w-14 rounded border border-transparent bg-transparent px-1 text-gray-600 hover:border-gray-200 focus:border-accent-500 focus:bg-white focus:outline-none"
@@ -185,7 +187,7 @@ export function BoqTable({ section, estimate, onChange }: BoqTableProps) {
                     </>
                   )}
                   <td className="py-1.5 pr-3 text-right">
-                    <button type="button" aria-label={`Remove ${l.code}`} className="btn-ghost h-7 w-7 px-0 text-gray-400 hover:text-rose-600" onClick={() => remove(l.id)}>
+                    <button type="button" aria-label={`Remove ${l.code}`} title={`Remove ${l.code}`} className="btn-ghost h-7 w-7 px-0 text-gray-400 hover:text-rose-600" onClick={() => remove(l.id)}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </td>

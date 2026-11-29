@@ -26,6 +26,7 @@ import { useDprDocuments } from "@/features/documents/api";
 import {
   ALL_DOCUMENTS,
   PREPARATION_INPUTS,
+  requirementFor,
 } from "@/features/documents/catalog";
 import { filesOf, statusOf } from "@/features/documents/state";
 import { useAttachFiles } from "@/features/documents/useAttach";
@@ -151,10 +152,12 @@ const readDate = (iso: string) => {
 function InputsCard({
   dprId,
   docs,
+  workType,
   onUploadEstimate,
 }: {
   dprId: string;
   docs: DprDocuments;
+  workType?: string;
   onUploadEstimate: () => void;
 }) {
   const [preview, setPreview] = useState<{ key: string; name: string } | null>(null);
@@ -227,7 +230,7 @@ function InputsCard({
                   {status === "N/A" ? "Not applicable" : "Not uploaded yet"}
                 </span>
               )}
-              {status === "Awaiting" && spec.requirement !== "Mandatory" ? (
+              {status === "Awaiting" && requirementFor(spec, workType) !== "Mandatory" ? (
                 <Badge tone="gray">Optional</Badge>
               ) : (
                 <Badge tone={STATUS_TONE[status]}>
@@ -712,7 +715,7 @@ function Workspace({ dpr, docs }: { dpr: DprRow; docs: DprDocuments }) {
   const abstracts = Object.values(reads.data ?? {}).flat().flatMap((r) => r.abstracts ?? []);
   const content = contentOf(dpr, e);
   const checks = crossChecks(dpr, e, content, abstracts);
-  const checklist = dprChecklist(e, docs, content, checks);
+  const checklist = dprChecklist(e, docs, content, checks, dpr.workType);
   const ready = checklist.length === 0;
   // Whether the problem being fixed is still there (a warning-only check is not on the checklist).
   const fixOpen = !fix
@@ -925,7 +928,7 @@ function Workspace({ dpr, docs }: { dpr: DprRow; docs: DprDocuments }) {
           aria-labelledby="tab-inputs"
           className="space-y-4"
         >
-          <InputsCard dprId={dpr.id} docs={docs} onUploadEstimate={uploadEstimate} />
+          <InputsCard dprId={dpr.id} docs={docs} workType={dpr.workType} onUploadEstimate={uploadEstimate} />
         </div>
       )}
       {tab === "estimate" && (
@@ -971,8 +974,9 @@ function Workspace({ dpr, docs }: { dpr: DprRow; docs: DprDocuments }) {
               role="status"
               className="rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-[13px] text-gray-700"
             >
-              This estimate was started for {e.templateCapacity}, but the DPR
-              is now {dpr.capacity} {dpr.voltage}.{" "}
+              {e.templateCapacity.trim()
+                ? `This estimate was started for ${e.templateCapacity}, but the DPR is now ${`${dpr.capacity} ${dpr.voltage}`.trim() || "without transformer details"}.`
+                : `This estimate was started before the transformer details were entered; the DPR is now ${`${dpr.capacity} ${dpr.voltage}`.trim()}.`}{" "}
               {e.lines.some((l) => l.source === TEMPLATE_SOURCE)
                 ? "Upload this project’s BOQ workbook and import it with “Replace”, or use “Reset to template” to rebuild the sample for the new capacity."
                 : "Check that the imported BOQ is for the new capacity; the consistency checks on Generate DPR flag transformers that do not match."}
@@ -1054,6 +1058,7 @@ function Workspace({ dpr, docs }: { dpr: DprRow; docs: DprDocuments }) {
           <button
             type="button"
             className="btn-secondary"
+            title={`Go to step: ${next.label}`}
             onClick={() => setTab(next.key)}
           >
             Next: {next.label}

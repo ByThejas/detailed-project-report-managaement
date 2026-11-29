@@ -127,7 +127,7 @@ export function defaultContent(dpr: DprRow, lineWorks = false, lineOnly = false)
       existingSource: '',
       approval: '',
       budgetProvision: '',
-      apwCode: '',
+      apwCode: dpr.apwCode ?? '',
       coverTitle: '',
       financialYear: '',
       jurisdiction: dpr.zone ? `${dpr.zone} Zone` : '',

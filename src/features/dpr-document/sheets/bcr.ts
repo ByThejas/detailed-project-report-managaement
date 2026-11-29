@@ -28,7 +28,6 @@ export function bcrPagesHtml(d: BcrSheetData, logo: string): [string, string] {
   const { appraisal: a, inputs: i, cost } = d;
   const N = a.schedule.length;
   const cum = [-cost, ...a.schedule.map((y) => y.cumulative)];
-  const r = i.discountRatePct / 100;
   const npvCap = -a.npvCapital;
 
   const fields: [string, string, string, string][] = [
@@ -44,7 +43,7 @@ export function bcrPagesHtml(d: BcrSheetData, logo: string): [string, string] {
   const kpis = [
     { label: 'Benefit–Cost Ratio', value: F(a.bcr), sub: a.bcr >= 1 ? 'Viable (≥ 1.00)' : 'Below threshold', accent: '#1f2a6b', tint: '#f2f4fc' },
     { label: 'Payback period', value: a.payback === null ? '—' : String(a.payback), sub: a.payback === null ? 'Not recovered in horizon' : 'Years (discounted)', accent: '#0d635c', tint: '#eff7f5' },
-    { label: 'IRR', value: a.irr === null ? '—' : `${F(a.irr * 100, 0)}%`, sub: `vs. ${F(r * 100, 0)}% discount rate`, accent: '#96500f', tint: '#fcf4e9' },
+    { label: 'IRR', value: a.irr === null ? '—' : `${F(a.irr * 100, 0)}%`, sub: `vs. ${typed(i.discountRatePct)}% discount rate`, accent: '#96500f', tint: '#fcf4e9' },
   ];
   const summary = [
     { label: 'NPV of benefits', value: `${F(a.npvBenefits)} L`, bg: 'transparent', color: '#17191b' },
@@ -151,7 +150,7 @@ export function bcrPagesHtml(d: BcrSheetData, logo: string): [string, string] {
       </div>`,
         )
         .join('')}
-      <div style="font-size:12.5px;color:#000;line-height:1.5;padding-top:12px;margin-top:auto">Escalation on energy and transmission charges is applied at ${F(i.escalationPct, 0)}% per annum over a ${N}-year horizon.</div>
+      <div style="font-size:12.5px;color:#000;line-height:1.5;padding-top:12px;margin-top:auto">Escalation on energy and transmission charges is applied at ${typed(i.escalationPct)}% per annum over a ${N}-year horizon.</div>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:18px">

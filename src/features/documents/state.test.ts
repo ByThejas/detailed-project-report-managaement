@@ -1,4 +1,4 @@
-import { ALL_DOCUMENTS, PREPARATION_INPUTS } from './catalog';
+import { ALL_DOCUMENTS, PREPARATION_INPUTS, allDocumentsFor, requirementFor } from './catalog';
 import { addExtraDocument, addFiles, allDocsOf, canSubmit, changesSinceSubmit, countStatuses, missingMandatory, removeExtraDocument, removeFile, setNotApplicable, statusOf, submit } from './state';
 import { EMPTY_DOCUMENTS, type DprDocuments } from './types';
 
@@ -9,9 +9,23 @@ const optional = ALL_DOCUMENTS.find((d) => d.requirement === 'Optional')!;
 const withAllMandatory = () => mandatory.reduce<DprDocuments>((d, s) => addFiles(d, s.key, [file()]), EMPTY_DOCUMENTS);
 
 describe('document state', () => {
-  it('has 24 documents, 7 of them mandatory', () => {
+  it('has 24 documents, 5 of them mandatory for station work and 6 for line work', () => {
     expect(ALL_DOCUMENTS).toHaveLength(24);
-    expect(mandatory).toHaveLength(7);
+    expect(mandatory).toHaveLength(5);
+    expect(allDocumentsFor('Line work').filter((d) => d.requirement === 'Mandatory')).toHaveLength(6);
+  });
+
+  it('makes the grid map mandatory for line work only, and the BOQ optional', () => {
+    const grid = ALL_DOCUMENTS.find((d) => d.key === 'grid-map')!;
+    const boq = ALL_DOCUMENTS.find((d) => d.key === 'bill-of-quantity-electrical')!;
+    expect(requirementFor(grid, 'Station work')).toBe('Optional');
+    expect(requirementFor(grid, undefined)).toBe('Optional');
+    expect(requirementFor(grid, 'Line work')).toBe('Mandatory');
+    expect(requirementFor(boq, 'Station work')).toBe('Optional');
+    expect(requirementFor(boq, 'Line work')).toBe('Optional');
+    expect(missingMandatory(EMPTY_DOCUMENTS, 'Line work').map((d) => d.key)).toContain('grid-map');
+    expect(canSubmit(withAllMandatory(), 'Line work')).toBe(false);
+    expect(canSubmit(addFiles(withAllMandatory(), 'grid-map', [file()]), 'Line work')).toBe(true);
   });
 
   it('knows every preparation input', () => {
@@ -22,7 +36,7 @@ describe('document state', () => {
   it('starts with everything awaiting and nothing submittable', () => {
     expect(countStatuses(EMPTY_DOCUMENTS)).toEqual({ uploaded: 0, submitted: 0, notReady: 24, notApplicable: 0 });
     expect(canSubmit(EMPTY_DOCUMENTS)).toBe(false);
-    expect(missingMandatory(EMPTY_DOCUMENTS)).toHaveLength(7);
+    expect(missingMandatory(EMPTY_DOCUMENTS)).toHaveLength(5);
   });
 
   it('marks a document uploaded when a file is attached, and awaiting again when removed', () => {
@@ -43,7 +57,7 @@ describe('document state', () => {
     expect(canSubmit(ready)).toBe(true);
     const sent = submit(ready, new Date('2026-10-31T10:00:00Z'));
     expect(sent.submittedAt).toBe('2026-10-31T10:00:00.000Z');
-    expect(countStatuses(sent)).toMatchObject({ submitted: 7, uploaded: 0 });
+    expect(countStatuses(sent)).toMatchObject({ submitted: 5, uploaded: 0 });
     // Nothing changed, so there is nothing to send again.
     expect(canSubmit(sent)).toBe(false);
     const more = addFiles(sent, optional.key, [{ ...file('tac.pdf'), addedAt: '2026-11-01T00:00:00Z' }]);
@@ -63,7 +77,7 @@ describe('document state', () => {
     expect(addExtraDocument(d, 'TCCM Proceedings', 'Other')).toBe(d);
     expect(allDocsOf(d)).toHaveLength(25);
     expect(countStatuses(d).notReady).toBe(25);
-    expect(missingMandatory(d)).toHaveLength(7);
+    expect(missingMandatory(d)).toHaveLength(5);
     d = addFiles(d, 'extra-forest-noc', [file('noc.pdf')]);
     expect(removeExtraDocument(d, 'extra-forest-noc')).toBe(d);
     d = removeFile(d, 'extra-forest-noc', 0);
@@ -77,7 +91,9 @@ describe('department request drafts', () => {
     const { row } = await import('@/test/fixtures');
     const dpr = row({ division: 'PEENYA' });
     const drafts = requestDrafts(dpr, EMPTY_DOCUMENTS);
-    expect(drafts.map((d) => d.department)).toEqual(['Operations', 'P&C', 'R&D']);
+    // Station work: the grid map and BOQ are optional, so P&C owes nothing mandatory; line work needs the grid map.
+    expect(drafts.map((d) => d.department)).toEqual(['Operations', 'R&D']);
+    expect(requestDrafts({ ...dpr, workType: 'Line work' }, EMPTY_DOCUMENTS).map((d) => d.department)).toEqual(['Operations', 'P&C', 'R&D']);
     const ops = drafts[0]!;
     expect(ops.to).toBe('The Executive Engineer (Ele), Peenya Operations Division, KPTCL');
     expect(ops.body).toContain('1. TCCM Proceedings');

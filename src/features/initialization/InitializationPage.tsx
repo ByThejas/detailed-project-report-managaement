@@ -2,25 +2,22 @@ import { useState, type ReactNode } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Card, CardHeader } from '@/components/ui/Card';
+import { Card } from '@/components/ui/Card';
 import { Field, Select, TextInput } from '@/components/ui/Field';
 import { Combobox } from '@/components/ui/Combobox';
 import { useToast } from '@/lib/toast';
 import { useCircles, useDivisions, useStations, useZones } from '@/features/locations/api';
 import { useCreateDpr } from './api';
-import { approvalRouteFor } from './routing';
 import { newDprSchema, type NewDprForm } from './schema';
-import { CAPACITY_MVA, CAPACITY_UNITS, formatCapacity, PROJECT_TYPES, VOLTAGE_CLASSES, WORK_TYPES, type CreatedDpr } from './types';
+import { PROJECT_TYPES, WORK_TYPES, type CreatedDpr } from './types';
 
 const DEFAULTS: NewDprForm = {
   projectName: '',
   projectType: 'Greenfield',
   workType: 'Station work',
-  voltageClass: '66 kV',
-  capacityUnits: '' as NewDprForm['capacityUnits'],
-  capacityMva: '' as NewDprForm['capacityMva'],
+  apwCode: '',
   location: '',
   zoneId: '',
   circleId: '',
@@ -56,8 +53,8 @@ function SuccessPanel({ dpr, onAnother }: { dpr: CreatedDpr; onAnother: () => vo
           <dd className="num text-gray-900">{dpr.id}</dd>
         </div>
         <div className="flex justify-between gap-4 px-3 py-2">
-          <dt className="text-gray-500">Final approver</dt>
-          <dd className="text-right text-gray-900">{dpr.finalApprover}</dd>
+          <dt className="text-gray-500">APW code</dt>
+          <dd className="num text-right text-gray-900">{dpr.apwCode || 'Not entered yet'}</dd>
         </div>
       </dl>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -92,9 +89,7 @@ export function InitializationPage() {
   const zoneId = watch('zoneId');
   const circleId = watch('circleId');
   const divisionId = watch('divisionId');
-  const voltageClass = watch('voltageClass');
   const lineWork = watch('workType') === 'Line work';
-  const route = approvalRouteFor(voltageClass);
 
   const zones = useZones();
   const circles = useCircles(zoneId);
@@ -104,9 +99,7 @@ export function InitializationPage() {
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      const { capacityUnits, capacityMva, ...rest } = values;
-      const capacity = capacityUnits && capacityMva ? formatCapacity(capacityUnits, capacityMva) : '';
-      const dpr = await create.mutateAsync({ ...rest, capacity });
+      const dpr = await create.mutateAsync(values);
       setCreated(dpr);
       toast({ title: 'DPR initialized', description: dpr.id });
     } catch {
@@ -130,12 +123,12 @@ export function InitializationPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <PageHeader title="DPR Initialization" description="Register a new DPR. Approval routing is set from the voltage class." />
+      <PageHeader title="DPR Initialization" description="Register a new DPR: project type, work type, APW code and location. Transformer details are added later, on the DPR's details." />
 
       {created ? (
         <SuccessPanel dpr={created} onAnother={another} />
       ) : (
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_300px]">
+        <div className="max-w-4xl">
           <form onSubmit={onSubmit} noValidate aria-label="New DPR">
             <Card>
               <Section title="Project" description="What is being built.">
@@ -143,47 +136,15 @@ export function InitializationPage() {
                   <TextInput id="projectName" placeholder="110/11kV Channapatna New S/S" invalid={!!errors.projectName} {...register('projectName')} />
                 </Field>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field id="projectType" label="Project type" required hint="Greenfield is a new site; brownfield is work at an existing one.">
+                    <Select id="projectType" options={PROJECT_TYPES} aria-describedby="projectType-hint" {...register('projectType')} />
+                  </Field>
                   <Field id="workType" label="Work type" required hint={lineWork ? 'A transmission line, its towers and terminal bays.' : 'Works at a substation.'}>
                     <Select id="workType" options={WORK_TYPES} aria-describedby="workType-hint" {...register('workType')} />
                   </Field>
-                  <Field id="projectType" label="Project type" required>
-                    <Select id="projectType" options={PROJECT_TYPES} {...register('projectType')} />
+                  <Field id="apwCode" label="APW code" error={err('apwCode')} hint="From the budget list. Leave it blank if it is not allotted yet.">
+                    <TextInput id="apwCode" placeholder="e.g. BB1189" autoComplete="off" invalid={!!errors.apwCode} aria-describedby="apwCode-hint" {...register('apwCode')} />
                   </Field>
-                  <Field id="voltageClass" label="Voltage class" required>
-                    <Select id="voltageClass" options={VOLTAGE_CLASSES} {...register('voltageClass')} />
-                  </Field>
-                  <div className="sm:col-span-2 sm:max-w-sm">
-                  <Field
-                    id="capacityUnits"
-                    label="Capacity"
-                    required={!lineWork}
-                    error={err('capacityUnits') ?? err('capacityMva')}
-                    hint={lineWork ? 'Optional for line work. Fill it in only if the DPR also adds transformers.' : undefined}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Select
-                        id="capacityUnits"
-                        aria-label="Number of units"
-                        placeholder="Units"
-                        options={CAPACITY_UNITS}
-                        invalid={!!errors.capacityUnits}
-                        {...register('capacityUnits')}
-                      />
-                      <span className="text-gray-400" aria-hidden>
-                        ×
-                      </span>
-                      <Select
-                        id="capacityMva"
-                        aria-label="MVA rating"
-                        placeholder="Rating"
-                        options={CAPACITY_MVA}
-                        invalid={!!errors.capacityMva}
-                        {...register('capacityMva')}
-                      />
-                      <span className="text-[13px] font-medium text-gray-700">MVA</span>
-                    </div>
-                  </Field>
-                  </div>
                 </div>
               </Section>
 
@@ -300,32 +261,6 @@ export function InitializationPage() {
             </Card>
           </form>
 
-          <aside aria-label="Approval routing" className="lg:sticky lg:top-6">
-            <Card>
-              <CardHeader title="Approval routing" subtitle="Set from the voltage class" />
-              <dl className="divide-y divide-gray-100 px-4 text-[13px]">
-                <div className="py-2.5">
-                  <dt className="text-xs text-gray-500">Final approver</dt>
-                  <dd className="mt-0.5 font-medium text-gray-900" data-testid="final-approver">
-                    {route.finalApprover ?? 'To be confirmed'}
-                  </dd>
-                </div>
-                <div className="py-2.5">
-                  <dt className="text-xs text-gray-500">Voltage group</dt>
-                  <dd className="mt-0.5 font-medium text-gray-900" data-testid="voltage-group">
-                    {route.voltageGroup}
-                  </dd>
-                </div>
-              </dl>
-              {route.finalApprover === null && (
-                <p className="flex gap-2 border-t border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
-                  <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
-                  The approver for {voltageClass} is not confirmed yet. The DPR can still be created.
-                </p>
-              )}
-              <p className="border-t border-gray-100 px-4 py-2.5 text-xs text-gray-500">New DPRs start in the Data Pending stage.</p>
-            </Card>
-          </aside>
         </div>
       )}
     </div>

@@ -1,5 +1,5 @@
 import type { DprDocuments } from '@/features/documents/types';
-import { ALL_DOCUMENTS, PREPARATION_INPUTS, pdfOnly } from '@/features/documents/catalog';
+import { ALL_DOCUMENTS, PREPARATION_INPUTS, pdfOnly, specFor } from '@/features/documents/catalog';
 import { statusOf } from '@/features/documents/state';
 import { hasLineWorks, linesMissingRates } from '@/features/preparation/calc';
 import { hasBcrInputs, isBcrExempt } from '@/features/preparation/finance';
@@ -37,11 +37,12 @@ export interface Gap {
 export const gapOfCheck = (c: CrossCheck): Gap => ({ id: `check:${c.id}`, step: c.step, label: `mismatch: ${c.message}`, how: c.how, target: c.target });
 
 /** Everything that keeps the DPR a draft, grouped by the step where it is fixed. */
-export function dprChecklist(e: Estimate, docs: DprDocuments, content: DprContent, checks: CrossCheck[] = []): Gap[] {
+export function dprChecklist(e: Estimate, docs: DprDocuments, content: DprContent, checks: CrossCheck[] = [], workType?: string): Gap[] {
   const gaps: Gap[] = [];
   for (const key of PREPARATION_INPUTS) {
     // Optional inputs (e.g. the TCCM proposal) don't keep the DPR a draft.
-    const spec = ALL_DOCUMENTS.find((d) => d.key === key);
+    const base = ALL_DOCUMENTS.find((d) => d.key === key);
+    const spec = base && specFor(base, workType);
     if (spec?.requirement !== 'Mandatory') continue;
     if (statusOf(docs, key) === 'Awaiting') {
       gaps.push({
@@ -94,6 +95,6 @@ export function dprChecklist(e: Estimate, docs: DprDocuments, content: DprConten
 }
 
 /** The checklist as plain labels, for the DRAFT cover. */
-export function dprGaps(e: Estimate, docs: DprDocuments, content: DprContent, checks: CrossCheck[] = []): string[] {
-  return dprChecklist(e, docs, content, checks).map((g) => g.label);
+export function dprGaps(e: Estimate, docs: DprDocuments, content: DprContent, checks: CrossCheck[] = [], workType?: string): string[] {
+  return dprChecklist(e, docs, content, checks, workType).map((g) => g.label);
 }

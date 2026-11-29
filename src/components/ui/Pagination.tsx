@@ -20,13 +20,13 @@ export function Pagination({ page, pageCount, total, pageSize, onPage, alwaysSho
         {from}–{to} of {total}
       </span>
       <div className="flex items-center gap-1">
-        <button type="button" className="btn-ghost h-7 w-7 px-0" onClick={() => onPage(page - 1)} disabled={page <= 1} aria-label="Previous page">
+        <button type="button" className="btn-ghost h-7 w-7 px-0" onClick={() => onPage(page - 1)} disabled={page <= 1} aria-label="Previous page" title="Previous page">
           <ChevronLeft className="h-4 w-4" />
         </button>
         <span className="num px-1">
           Page {page} of {pageCount}
         </span>
-        <button type="button" className="btn-ghost h-7 w-7 px-0" onClick={() => onPage(page + 1)} disabled={page >= pageCount} aria-label="Next page">
+        <button type="button" className="btn-ghost h-7 w-7 px-0" onClick={() => onPage(page + 1)} disabled={page >= pageCount} aria-label="Next page" title="Next page">
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>

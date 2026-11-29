@@ -63,7 +63,7 @@ export function PertPanel({ dpr, estimate, onChange }: Props) {
           </label>
           <label className="block">
             <span className="label-muted mb-1 block">Zero date</span>
-            <input className="input" value={p.zeroDate} onChange={(ev) => save({ ...p, zeroDate: ev.target.value })} />
+            <input className="input" placeholder="e.g. Date of LOI / award" value={p.zeroDate} onChange={(ev) => save({ ...p, zeroDate: ev.target.value })} />
           </label>
           <label className="block">
             <span className="label-muted mb-1 block">Scope (chart heading)</span>
@@ -75,7 +75,7 @@ export function PertPanel({ dpr, estimate, onChange }: Props) {
           </label>
           <label className="block sm:col-span-2">
             <span className="label-muted mb-1 block">Note under the chart</span>
-            <textarea rows={2} className="input py-1" value={p.note ?? ''} onChange={(ev) => save({ ...p, note: ev.target.value })} />
+            <textarea rows={2} className="input py-1" placeholder="e.g. Time lines are tentative and subject to the supply of materials." value={p.note ?? ''} onChange={(ev) => save({ ...p, note: ev.target.value })} />
           </label>
           <label className="flex items-center gap-2 text-gray-700">
             <input type="checkbox" checked={Boolean(p.provisional)} onChange={(ev) => save({ ...p, provisional: ev.target.checked })} />
@@ -85,8 +85,8 @@ export function PertPanel({ dpr, estimate, onChange }: Props) {
         <div className="divide-y divide-gray-100" data-fix="pert:activities">
           {p.activities.map((a, i) => (
             <div key={i} data-fix={`pert:activity:${i}`} className="grid gap-2 px-4 py-2.5 text-[13px] sm:grid-cols-[8rem_2fr_auto_auto_auto_auto] sm:items-start">
-              <input aria-label={`Activity ${i + 1} name`} className="input" value={a.name} onChange={(ev) => setAct(i, { name: ev.target.value })} />
-              <input aria-label={`${a.name} description`} className="input" placeholder={a.preAward ? '' : 'What the stage covers'} value={a.label ?? ''} onChange={(ev) => setAct(i, { label: ev.target.value })} />
+              <input aria-label={`Activity ${i + 1} name`} placeholder="e.g. Stage-I" className="input" value={a.name} onChange={(ev) => setAct(i, { name: ev.target.value })} />
+              <input aria-label={`${a.name} description`} className="input" placeholder={a.preAward ? 'Optional description' : 'What the stage covers'} value={a.label ?? ''} onChange={(ev) => setAct(i, { label: ev.target.value })} />
               <label className="flex items-center gap-1 whitespace-nowrap text-xs text-gray-500">
                 From M
                 <input aria-label={`${a.name} start month`} type="number" className="input w-14" value={a.start} onChange={(ev) => setAct(i, { start: int(ev.target.value) })} />
@@ -99,7 +99,7 @@ export function PertPanel({ dpr, estimate, onChange }: Props) {
                 <input type="checkbox" checked={Boolean(a.preAward)} onChange={(ev) => setAct(i, { preAward: ev.target.checked })} />
                 Pre-award
               </label>
-              <button type="button" aria-label={`Remove ${a.name}`} className="btn-ghost h-8 px-1.5" onClick={() => save({ ...p, activities: p.activities.filter((_, j) => j !== i) })}>
+              <button type="button" aria-label={`Remove ${a.name}`} title={`Remove ${a.name}`} className="btn-ghost h-8 px-1.5" onClick={() => save({ ...p, activities: p.activities.filter((_, j) => j !== i) })}>
                 <Trash2 className="h-3.5 w-3.5" aria-hidden />
               </button>
               {!a.preAward && (

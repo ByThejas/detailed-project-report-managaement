@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiPost, useSampleData } from '@/lib/apiClient';
 import { sampleStore } from '@/lib/sampleStore';
 import { getCircle, getDivision, getZone } from '@/features/locations/lookup';
-import { approvalRouteFor } from './routing';
 import type { CreatedDpr, NewDprRequest } from './types';
 
 /** DPR/<first 3 letters of division>/<year>/<4-digit sequence>, e.g. DPR/ALI/2026/0001 */
@@ -12,7 +11,6 @@ export function dprId(divisionName: string, year: number, seq: number) {
 }
 
 async function createSample(req: NewDprRequest): Promise<CreatedDpr> {
-  const route = approvalRouteFor(req.voltageClass);
   const zone = getZone(req.zoneId)?.name ?? req.zoneId;
   const circle = getCircle(req.circleId)?.name ?? req.circleId;
   const division = getDivision(req.divisionId)?.name ?? req.divisionId;
@@ -30,8 +28,10 @@ async function createSample(req: NewDprRequest): Promise<CreatedDpr> {
     location: req.location.trim(),
     stream: req.projectType,
     workType: req.workType,
-    voltage: req.voltageClass,
-    capacity: req.capacity.trim(),
+    apwCode: req.apwCode.trim().toUpperCase(),
+    // Transformer details are entered later, on the DPR's details.
+    voltage: '',
+    capacity: '',
     zone,
     circle,
     division,
@@ -43,9 +43,8 @@ async function createSample(req: NewDprRequest): Promise<CreatedDpr> {
 
   return {
     ...req,
+    apwCode: req.apwCode.trim().toUpperCase(),
     id,
-    finalApprover: route.finalApprover ?? 'To be confirmed',
-    voltageGroup: route.voltageGroup,
     status: 'DATA_PENDING',
     createdAt: now.toISOString(),
   };

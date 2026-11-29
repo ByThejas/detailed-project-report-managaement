@@ -27,3 +27,4 @@ async function request<T>(method: string, path: string, body?: unknown, signal?:
 
 export const apiGet = <T>(path: string, signal?: AbortSignal) => request<T>('GET', path, undefined, signal);
 export const apiPost = <T>(path: string, body: unknown) => request<T>('POST', path, body);
+export const apiPatch = <T>(path: string, body: unknown) => request<T>('PATCH', path, body);

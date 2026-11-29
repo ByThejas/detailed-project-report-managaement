@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 interface NumberInputProps {
   value: number;
   onChange: (n: number) => void;
@@ -17,6 +19,7 @@ const box = 'h-8 rounded-md bg-white px-2.5';
 
 /** Compact right-aligned number field for BOQ tables and forms. Empty or invalid input counts as 0. */
 export function NumberInput({ value, onChange, label, className = 'w-24', disabled, boxed, warn }: NumberInputProps) {
+  const [draft, setDraft] = useState<string | null>(null);
   const look = boxed ? `${box} ${warn ? 'border-amber-300' : 'border-gray-200 hover:border-gray-300'}` : inline;
   return (
     <input
@@ -26,11 +29,14 @@ export function NumberInput({ value, onChange, label, className = 'w-24', disabl
       step="any"
       aria-label={label}
       disabled={disabled}
-      value={Number.isFinite(value) ? value : 0}
+      // While typing, show exactly what was typed, so clearing the box and typing 5 gives 5, not 05.
+      value={draft ?? (Number.isFinite(value) ? value : 0)}
       onChange={(e) => {
+        setDraft(e.target.value);
         const n = e.target.valueAsNumber;
         onChange(Number.isFinite(n) && n >= 0 ? n : 0);
       }}
+      onBlur={() => setDraft(null)}
       className={`${base} ${look} ${className}`}
     />
   );

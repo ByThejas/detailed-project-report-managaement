@@ -30,8 +30,9 @@ describe('DPR Preparation', () => {
     const inputs = await screen.findByRole('region', { name: 'Input documents' });
     expect(within(inputs).getAllByRole('listitem')).toHaveLength(9);
     expect(within(inputs).getByText('TCCM Proposal')).toBeInTheDocument();
-    expect(within(inputs).getAllByText('Missing')).toHaveLength(7);
-    expect(within(inputs).getAllByText('Optional')).toHaveLength(2);
+    // Station work: the grid map and the BOQ PDF are optional.
+    expect(within(inputs).getAllByText('Missing')).toHaveLength(5);
+    expect(within(inputs).getAllByText('Optional')).toHaveLength(4);
     expect(screen.getByText('In preparation')).toBeInTheDocument();
     expect(screen.queryByText(/This estimate was built for/)).not.toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Estimate summary' })).getByText('0 / 9')).toBeInTheDocument();
@@ -40,6 +41,23 @@ describe('DPR Preparation', () => {
     const electrical = screen.getByRole('region', { name: 'Electrical BOQ (Part A)' });
     expect(within(electrical).getByDisplayValue(/Power transformer 20 MVA, 66\/11 kV/)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Civil BOQ (Part B)' })).toBeInTheDocument();
+  });
+
+  it('takes the transformer details on the selected DPR, since initialization no longer asks for them', async () => {
+    const fresh = row({ id: 'DPR/PEE/2026/0002', project: '66/11kV New S/S', voltage: '', capacity: '', stream: 'Greenfield' });
+    seed([fresh]);
+    renderAt(`/preparation?dpr=${encodeURIComponent(fresh.id)}`);
+    const header = await screen.findByRole('region', { name: 'Selected DPR' });
+    expect(within(header).getByText(/Transformer details are not entered yet/)).toBeInTheDocument();
+    await userEvent.click(within(header).getByRole('button', { name: 'Add transformer details' }));
+    const form = within(header).getByRole('form', { name: 'Transformer details' });
+    expect(within(form).getByRole('button', { name: 'Save' })).toBeDisabled();
+    await userEvent.selectOptions(within(form).getByLabelText('Voltage class'), '66 kV');
+    await userEvent.selectOptions(within(form).getByLabelText('Number of units'), '2');
+    await userEvent.selectOptions(within(form).getByLabelText('MVA rating'), '20');
+    await userEvent.click(within(form).getByRole('button', { name: 'Save' }));
+    expect(await within(header).findByText('2x20 MVA')).toBeInTheDocument();
+    expect(sampleStore.list()[0]).toMatchObject({ voltage: '66 kV', capacity: '2x20 MVA' });
   });
 
   it('shows files attached in Documents', async () => {
@@ -321,8 +339,10 @@ describe('DPR Preparation', () => {
     const load = screen.getByRole('region', { name: 'Load data' });
     await userEvent.type(within(load).getByRole('textbox'), '2x8 MVA');
     await userEvent.type(within(load).getByRole('spinbutton', { name: 'Recorded peak load (MW)' }), '5.8');
-    await userEvent.clear(within(load).getByRole('spinbutton', { name: 'Capacity replaced (MVA)' }));
-    await userEvent.type(within(load).getByRole('spinbutton', { name: 'Capacity replaced (MVA)' }), '16');
+    // Until it is typed, "Capacity added" is the DPR capacity (2x20 = 40 MVA).
+    expect(within(load).getByRole('spinbutton', { name: 'Capacity added (MVA)' })).toHaveValue(40);
+    await userEvent.clear(within(load).getByRole('spinbutton', { name: 'Capacity added (MVA)' }));
+    await userEvent.type(within(load).getByRole('spinbutton', { name: 'Capacity added (MVA)' }), '24');
     expect(within(load).getByRole('status', { name: 'Loading factor' })).toHaveTextContent('Now: 0.42 on 16 MVA');
     await userEvent.click(within(load).getByRole('button', { name: 'Use 24 MVA for the BCR' }));
     expect(screen.getByRole('spinbutton', { name: 'Additional load after enhancement' })).toHaveValue(24);

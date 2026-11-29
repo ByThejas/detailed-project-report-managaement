@@ -25,6 +25,15 @@ export const sampleStore = {
     writeJson(KEY, [row, ...sampleStore.list()]);
     return row;
   },
+  /** Changes some details of a DPR, e.g. the transformer details entered after initialization. */
+  update(id: string, patch: Partial<Omit<DprRow, 'id'>>): DprRow | null {
+    const rows = sampleStore.list();
+    const i = rows.findIndex((r) => r.id === id);
+    if (i < 0) return null;
+    const next = { ...rows[i]!, ...patch };
+    writeJson(KEY, rows.map((r, j) => (j === i ? next : r)));
+    return next;
+  },
   documents(dprId: string): DprDocuments {
     return readJson<Record<string, DprDocuments>>(DOCS_KEY, {})[dprId] ?? EMPTY_DOCUMENTS;
   },

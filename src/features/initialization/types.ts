@@ -14,13 +14,16 @@ export const CAPACITY_MVA = ['5', '8', '10', '12.5', '16', '20', '31.5', '50', '
 
 export const formatCapacity = (units: string, mva: string) => `${units}x${mva} MVA`;
 
+/**
+ * What DPR Initialization records. Transformer details (voltage class and capacity) are not asked here;
+ * they are entered later on the selected DPR's details (Documents or DPR Preparation).
+ */
 export interface NewDprRequest {
   projectName: string;
   projectType: ProjectType;
   workType: WorkType;
-  voltageClass: VoltageClass;
-  /** Transformer capacity, e.g. 2x20 MVA; may be empty for line work. */
-  capacity: string;
+  /** APW code from the budget list, e.g. BB1189. May be blank when it is not known yet. */
+  apwCode: string;
   location: string;
   zoneId: string;
   circleId: string;
@@ -31,8 +34,6 @@ export interface NewDprRequest {
 
 export interface CreatedDpr extends NewDprRequest {
   id: string;
-  finalApprover: string;
-  voltageGroup: string;
   status: 'DATA_PENDING';
   createdAt: string;
 }

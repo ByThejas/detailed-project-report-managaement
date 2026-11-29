@@ -33,6 +33,7 @@ function RateInput({ value, label, onCommit, edited }: { value: number | null; l
       type="text"
       inputMode="decimal"
       aria-label={label}
+      placeholder="Rate"
       // Shown in lakh/crore grouping; the plain number while it is being typed.
       value={focused || text === '' || !Number.isFinite(Number(text)) ? text : rs(Number(text))}
       onFocus={() => setFocused(true)}
@@ -141,7 +142,7 @@ function AddItemForm({ sheets, onAdd, onClose }: { sheets: string[]; onAdd: (i: 
     <form aria-label="Add a civil item" onSubmit={submit} className="grid gap-3 border-b border-gray-200 bg-gray-50 px-4 py-3 text-[13px] sm:grid-cols-6">
       <label className="sm:col-span-1">
         <span className="mb-1 block text-xs text-gray-500">Sheet</span>
-        <input className="input h-8 w-full" value={sheet} onChange={(e) => setSheet(e.target.value)} list="civil-sheets" />
+        <input className="input h-8 w-full" placeholder="e.g. Earthwork" value={sheet} onChange={(e) => setSheet(e.target.value)} list="civil-sheets" />
         <datalist id="civil-sheets">
           {sheets.map((x) => (
             <option key={x} value={x} />
@@ -162,11 +163,11 @@ function AddItemForm({ sheets, onAdd, onClose }: { sheets: string[]; onAdd: (i: 
       </label>
       <label className="sm:col-span-1">
         <span className="mb-1 block text-xs text-gray-500">Rate (Rs)</span>
-        <input className="input num h-8 w-full text-right" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} />
+        <input className="input num h-8 w-full text-right" inputMode="decimal" placeholder="0.00" value={rate} onChange={(e) => setRate(e.target.value)} />
       </label>
       <label className="sm:col-span-2">
         <span className="mb-1 block text-xs text-gray-500">SR ref (page or clause)</span>
-        <input className="input h-8 w-full" value={sr} onChange={(e) => setSr(e.target.value)} />
+        <input className="input h-8 w-full" placeholder="e.g. p. 112, cl. 4.1" value={sr} onChange={(e) => setSr(e.target.value)} />
       </label>
       <div className="flex items-end gap-2 sm:col-span-2">
         <button type="submit" className="btn-primary" disabled={!ok}>

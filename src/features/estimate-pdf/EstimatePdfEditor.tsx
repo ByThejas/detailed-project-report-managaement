@@ -117,7 +117,8 @@ function MergeCells({
     const hi = Math.max(a, b);
     if (hi === lo) return;
     // A new merge replaces any it overlaps.
-    onChange([...spans.filter(([x, y]) => y < lo || x > hi), [lo, hi]].sort((p, q) => p[0] - q[0]));
+    const next: [number, number][] = [...spans.filter(([x, y]) => y < lo || x > hi), [lo, hi]];
+    onChange(next.sort((p, q) => p[0] - q[0]));
   };
   const opt = (i: number) => (
     <option key={i} value={i}>
@@ -509,11 +510,11 @@ export function EstimatePdfEditor({ dpr, estimate, onClose }: { dpr: DprRow; est
           </p>
         </div>
         <div className="flex items-center gap-1" aria-label="Zoom">
-          <button type="button" className="btn-ghost h-8 w-8 px-0" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.4, Math.round((z - 0.1) * 10) / 10))}>
+          <button type="button" className="btn-ghost h-8 w-8 px-0" aria-label="Zoom out" title="Zoom out" onClick={() => setZoom((z) => Math.max(0.4, Math.round((z - 0.1) * 10) / 10))}>
             <Minus className="h-3.5 w-3.5" aria-hidden />
           </button>
           <span className="num w-12 text-center text-xs text-gray-600">{Math.round(zoom * 100)}%</span>
-          <button type="button" className="btn-ghost h-8 w-8 px-0" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(2.5, Math.round((z + 0.1) * 10) / 10))}>
+          <button type="button" className="btn-ghost h-8 w-8 px-0" aria-label="Zoom in" title="Zoom in" onClick={() => setZoom((z) => Math.min(2.5, Math.round((z + 0.1) * 10) / 10))}>
             <Plus className="h-3.5 w-3.5" aria-hidden />
           </button>
         </div>
@@ -521,7 +522,7 @@ export function EstimatePdfEditor({ dpr, estimate, onClose }: { dpr: DprRow; est
           <Download className="h-3.5 w-3.5" aria-hidden />
           {busy ? 'Preparing…' : 'Download PDF'}
         </button>
-        <button type="button" className="btn-ghost h-8 w-8 px-0" aria-label="Close the PDF editor" onClick={onClose}>
+        <button type="button" className="btn-ghost h-8 w-8 px-0" aria-label="Close the PDF editor" title="Close the PDF editor" onClick={onClose}>
           <X className="h-4 w-4" aria-hidden />
         </button>
       </div>
@@ -561,10 +562,10 @@ export function EstimatePdfEditor({ dpr, estimate, onClose }: { dpr: DprRow; est
               return (
                 <div key={sh.key} className="flex items-center gap-2 text-[13px]">
                   <span className="flex flex-col">
-                    <button type="button" className="h-3.5 leading-none text-gray-500 hover:text-gray-900 disabled:opacity-30" aria-label={`Move ${sh.key} up`} disabled={k === 0} onClick={() => moveSheet(k, -1)}>
+                    <button type="button" className="h-3.5 leading-none text-gray-500 hover:text-gray-900 disabled:opacity-30" aria-label={`Move ${sh.key} up`} title={`Move ${sh.key} up`} disabled={k === 0} onClick={() => moveSheet(k, -1)}>
                       <ChevronUp className="h-3.5 w-3.5" aria-hidden />
                     </button>
-                    <button type="button" className="h-3.5 leading-none text-gray-500 hover:text-gray-900 disabled:opacity-30" aria-label={`Move ${sh.key} down`} disabled={k === orderedSheets.length - 1} onClick={() => moveSheet(k, 1)}>
+                    <button type="button" className="h-3.5 leading-none text-gray-500 hover:text-gray-900 disabled:opacity-30" aria-label={`Move ${sh.key} down`} title={`Move ${sh.key} down`} disabled={k === orderedSheets.length - 1} onClick={() => moveSheet(k, 1)}>
                       <ChevronDown className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   </span>
@@ -590,11 +591,11 @@ export function EstimatePdfEditor({ dpr, estimate, onClose }: { dpr: DprRow; est
             <Section title={`Selected: ${selSheet.key}`}>
               <label className="block text-[13px] text-gray-700">
                 Sheet title
-                <input className="input mt-1 w-full min-w-0" value={selSettings.title ?? SHEET_TITLES[selSheet.key] ?? selSheet.title} onChange={(ev) => setSheet(selSheet.key, { title: ev.target.value })} />
+                <input className="input mt-1 w-full min-w-0" placeholder="e.g. ABSTRACT OF ESTIMATE" value={selSettings.title ?? SHEET_TITLES[selSheet.key] ?? selSheet.title} onChange={(ev) => setSheet(selSheet.key, { title: ev.target.value })} />
               </label>
               <label className="block text-[13px] text-gray-700">
                 Project line
-                <input className="input mt-1 w-full min-w-0" value={selSettings.note ?? projectLine(selSheet.notes[0] ?? '')} onChange={(ev) => setSheet(selSheet.key, { note: ev.target.value })} />
+                <input className="input mt-1 w-full min-w-0" placeholder="The name of work printed under the title" value={selSettings.note ?? projectLine(selSheet.notes[0] ?? '')} onChange={(ev) => setSheet(selSheet.key, { note: ev.target.value })} />
               </label>
               {cellKey && (
                 <label className="block text-[13px] text-gray-700">
@@ -603,6 +604,7 @@ export function EstimatePdfEditor({ dpr, estimate, onClose }: { dpr: DprRow; est
                     id={CELL_EDITOR}
                     className="input mt-1 w-full min-w-0"
                     rows={3}
+                    placeholder="Text printed in this cell"
                     value={selSettings.cells?.[cellKey] ?? originalText}
                     onChange={(ev) => setSheet(selSheet.key, { cells: { ...selSettings.cells, [cellKey]: ev.target.value } })}
                   />
@@ -752,7 +754,7 @@ export function EstimatePdfEditor({ dpr, estimate, onClose }: { dpr: DprRow; est
             <Check label="Project name under the letterhead" checked={pageStyle.showNotes} onChange={(v) => setPage({ showNotes: v })} />
             <label className="block text-[13px] text-gray-700">
               Letterhead (one line each)
-              <textarea className="input mt-1" rows={2} value={pageStyle.letterhead.join('\n')} onChange={(ev) => setPage({ letterhead: ev.target.value.split('\n') })} />
+              <textarea className="input mt-1" rows={2} placeholder="e.g. KARNATAKA POWER TRANSMISSION CORPORATION LIMITED" value={pageStyle.letterhead.join('\n')} onChange={(ev) => setPage({ letterhead: ev.target.value.split('\n') })} />
             </label>
           </Section>
 
@@ -791,10 +793,10 @@ export function EstimatePdfEditor({ dpr, estimate, onClose }: { dpr: DprRow; est
                       Page {i + 1} · {p.sheet}
                       {pages.filter((x) => x.sheet === p.sheet).length > 1 ? ` (${p.sheetPage} of ${pages.filter((x) => x.sheet === p.sheet).length})` : ''}
                     </span>
-                    <button type="button" className="btn-ghost h-6 px-1.5 text-xs" aria-label={`Move page ${i + 1} up`} disabled={i === 0} onClick={() => movePage(i, -1)}>
+                    <button type="button" className="btn-ghost h-6 px-1.5 text-xs" aria-label={`Move page ${i + 1} up`} title={`Move page ${i + 1} up`} disabled={i === 0} onClick={() => movePage(i, -1)}>
                       <ChevronUp className="h-3.5 w-3.5" aria-hidden />
                     </button>
-                    <button type="button" className="btn-ghost h-6 px-1.5 text-xs" aria-label={`Move page ${i + 1} down`} disabled={i === pages.length - 1} onClick={() => movePage(i, 1)}>
+                    <button type="button" className="btn-ghost h-6 px-1.5 text-xs" aria-label={`Move page ${i + 1} down`} title={`Move page ${i + 1} down`} disabled={i === pages.length - 1} onClick={() => movePage(i, 1)}>
                       <ChevronDown className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   </div>

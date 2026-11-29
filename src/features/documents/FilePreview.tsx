@@ -154,7 +154,7 @@ export function FilePreview({ dprId, docKey, name, onClose }: { dprId: string; d
               </a>
             </>
           )}
-          <button ref={closeRef} type="button" className="btn-ghost h-8 w-8 p-0" aria-label="Close preview" onClick={onClose}>
+          <button ref={closeRef} type="button" className="btn-ghost h-8 w-8 p-0" aria-label="Close preview" title="Close preview" onClick={onClose}>
             <X className="h-4 w-4" aria-hidden />
           </button>
         </div>

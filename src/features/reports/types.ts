@@ -17,6 +17,8 @@ export interface DprRow {
   stream: Stream;
   /** Station work or line work. Older DPRs have none and count as station work. */
   workType?: 'Station work' | 'Line work';
+  /** APW code from the budget list, entered at initialization. Older DPRs have none. */
+  apwCode?: string;
   voltage: string;
   capacity: string;
   zone: string;

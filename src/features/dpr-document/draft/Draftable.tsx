@@ -97,7 +97,7 @@ export function Draftable({ target, ctx, current, onUse, children }: Props) {
           <FileSearch className="h-3.5 w-3.5 text-blue-700" aria-hidden />
           {ENGINE[draft.engine]}
         </p>
-        <textarea aria-label={`Drafted ${label}`} rows={Math.min(10, Math.max(2, text.split('\n').length + 1))} className="input h-auto w-full bg-white py-1.5 text-[13px] leading-relaxed" value={text} onChange={(ev) => setText(ev.target.value)} />
+        <textarea aria-label={`Drafted ${label}`} placeholder="The draft appears here; edit it before using it." rows={Math.min(10, Math.max(2, text.split('\n').length + 1))} className="input h-auto w-full bg-white py-1.5 text-[13px] leading-relaxed" value={text} onChange={(ev) => setText(ev.target.value)} />
         {draft.missing.length > 0 && (
           <div className="mt-1.5 text-amber-800">
             <p className="font-medium">{nothing ? 'Not in the uploaded documents:' : 'Still to fill (not in the documents):'}</p>

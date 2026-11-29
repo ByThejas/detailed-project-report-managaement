@@ -78,7 +78,7 @@ describe('Documents', () => {
     await screen.findByRole('region', { name: 'Core documents' });
     const submit = screen.getByRole('button', { name: 'Submit for DPR preparation' });
     expect(submit).toBeDisabled();
-    expect(screen.getByText(/7 mandatory documents still needed/)).toBeInTheDocument();
+    expect(screen.getByText(/5 mandatory documents still needed/)).toBeInTheDocument();
 
     for (const d of ALL_DOCUMENTS.filter((x) => x.requirement === 'Mandatory')) await attach(d.name);
     expect(submit).toBeEnabled();
@@ -87,7 +87,7 @@ describe('Documents', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Yes, submit' }));
     expect(await screen.findByText(/You can still add, remove or change documents/)).toBeInTheDocument();
     const summary = screen.getByRole('region', { name: 'Document summary' });
-    expect(within(summary).getByText('Submitted').parentElement).toHaveTextContent('7');
+    expect(within(summary).getByText('Submitted').parentElement).toHaveTextContent('5');
     const again = screen.getByRole('button', { name: 'Submit update for DPR preparation' });
     expect(again).toBeDisabled();
 

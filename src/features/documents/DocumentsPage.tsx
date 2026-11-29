@@ -9,7 +9,7 @@ import { DprSummaryHeader } from '@/features/dprs/DprSummaryHeader';
 import { useActiveDpr } from '@/features/dprs/useActiveDpr';
 import { useToast } from '@/lib/toast';
 import { useDprDocuments, useUpdateDocuments } from './api';
-import { DOCUMENT_GROUPS } from './catalog';
+import { documentGroupsFor } from './catalog';
 import { DocumentTable } from './DocumentTable';
 import { RequestDraftsCard } from './RequestDraftsCard';
 import { deleteFile } from '@/lib/fileStore';
@@ -58,7 +58,9 @@ export function DocumentsPage() {
   const docs = documents.data ?? EMPTY_DOCUMENTS;
   const submitted = Boolean(docs.submittedAt);
   const changes = changesSinceSubmit(docs);
-  const missing = missingMandatory(docs);
+  const workType = active?.workType;
+  const groups = documentGroupsFor(workType);
+  const missing = missingMandatory(docs, workType);
 
   const choose = (id: string) => {
     setConfirming(false);
@@ -74,7 +76,7 @@ export function DocumentsPage() {
   };
 
   const send = () => {
-    update.mutate(submit, {
+    update.mutate((d) => submit(d, new Date(), workType), {
       onSuccess: () => {
         setConfirming(false);
         toast({ title: submitted ? 'Update submitted for DPR preparation' : 'Submitted for DPR preparation', description: activeId });
@@ -129,7 +131,7 @@ export function DocumentsPage() {
             )}
           </div>
         )}
-        {DOCUMENT_GROUPS.map((group) => (
+        {groups.map((group) => (
           <DocumentTable
             key={`${activeId}-${group.key}`}
             group={group}
@@ -150,7 +152,7 @@ export function DocumentsPage() {
           emptyText="Documents this DPR needs beyond the standard list, e.g. a forest NOC or a railway crossing approval. Add one below."
           footer={
             <AddDocumentForm
-              existing={[...DOCUMENT_GROUPS.flatMap((g) => g.documents), ...extraSpecs(docs)].map((d) => d.name)}
+              existing={[...groups.flatMap((g) => g.documents), ...extraSpecs(docs)].map((d) => d.name)}
               onAdd={(name, source) => update.mutate((d) => addExtraDocument(d, name, source), { onSuccess: () => toast({ title: 'Document added', description: name }) })}
             />
           }
@@ -170,7 +172,7 @@ export function DocumentsPage() {
             </div>
           ) : (
             <>
-              <button type="button" className="btn-primary" disabled={!canSubmit(docs)} onClick={() => setConfirming(true)}>
+              <button type="button" className="btn-primary" disabled={!canSubmit(docs, workType)} onClick={() => setConfirming(true)}>
                 {submitted ? 'Submit update for DPR preparation' : 'Submit for DPR preparation'}
               </button>
               {submitted && !changes.length && <p className="text-xs text-gray-500">Nothing has changed since the last submission.</p>}

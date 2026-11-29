@@ -6,8 +6,13 @@ export interface LoadData {
   existing: string;
   /** Recorded peak load, MW. */
   peakMw: number;
-  /** Capacity taken out by the work (a replacement), MVA. 0 for an additional transformer. */
+  /** Capacity taken out by the work (a replacement), MVA. 0 for an additional transformer. Kept for older DPRs. */
   replacedMva: number;
+  /**
+   * Net capacity the work adds, MVA, as typed in “Capacity added”. When not typed (older DPRs) it is the
+   * DPR capacity less the capacity replaced.
+   */
+  addedMva?: number;
   powerFactor: number;
 }
 
@@ -25,18 +30,23 @@ export interface LoadFigures {
   after: number;
 }
 
+/** The net MVA the work adds: what was typed in “Capacity added”, else the DPR capacity less any capacity replaced. */
+export const addedMvaOf = (load: LoadData, capacity: string): number =>
+  load.addedMva ?? (mvaFromCapacity(capacity) ?? 0) - load.replacedMva;
+
 /** Loading now and after the work. Null until the existing capacity and peak load are entered. */
 export function loadFigures(load: LoadData | undefined, capacity: string): LoadFigures | null {
   if (!load || !load.peakMw) return null;
   const existingMva = mvaFromCapacity(load.existing) ?? 0;
   if (!existingMva) return null;
   const newMva = mvaFromCapacity(capacity) ?? 0;
-  const afterMva = existingMva - load.replacedMva + newMva;
+  const addedMva = addedMvaOf(load, capacity);
+  const afterMva = existingMva + addedMva;
   return {
     existingMva,
     newMva,
     afterMva,
-    addedMva: newMva - load.replacedMva,
+    addedMva,
     now: loadingFactor(load.peakMw, existingMva, load.powerFactor),
     after: loadingFactor(load.peakMw, afterMva, load.powerFactor),
   };
@@ -55,5 +65,6 @@ export function existingCapacityText(load: LoadData, voltage: string, f: LoadFig
 
 export function mvaAddedText(capacity: string, voltage: string, f: LoadFigures): string {
   const kv = voltage.includes('/') ? `, ${voltage}` : '';
-  return `${f.addedMva} MVA (${capacity.replace(/\s*x\s*/i, '×')}${kv}); loading factor after the work ${lf2(f.after)}.`;
+  const what = capacity.trim() ? ` (${capacity.replace(/\s*x\s*/i, '×')}${kv})` : '';
+  return `${f.addedMva} MVA${what}; loading factor after the work ${lf2(f.after)}.`;
 }

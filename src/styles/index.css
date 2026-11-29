@@ -98,3 +98,24 @@ tr.fix-target {
     animation: none;
   }
 }
+
+/*
+ * An empty text field is tinted yellow with its placeholder showing, so it is clear where to type.
+ * The tint goes as soon as there is text, and while the field has focus. Search boxes are left plain.
+ */
+input:is(:not([type]), [type='text'], [type='email'], [type='tel'], [type='url']):placeholder-shown:not(:focus):not(:disabled):not([readonly]),
+textarea:placeholder-shown:not(:focus):not(:disabled):not([readonly]) {
+  background-color: #fffbeb;
+  border-color: #fcd34d;
+}
+input:is(:not([type]), [type='text'], [type='email'], [type='tel'], [type='url'])::placeholder,
+textarea::placeholder {
+  color: #a1a1aa;
+  opacity: 1;
+}
+@media print {
+  input:placeholder-shown,
+  textarea:placeholder-shown {
+    background-color: transparent !important;
+  }
+}

@@ -166,7 +166,7 @@ export function AppLayout() {
             <div className="absolute inset-0 bg-gray-900/20" aria-hidden onClick={() => setDrawerOpen(false)} />
             <div ref={drawerRef} className="relative h-full w-60 shadow-xl">
               <Sidebar onNavigate={() => setDrawerOpen(false)} />
-              <button type="button" aria-label="Close menu" onClick={() => setDrawerOpen(false)} className="btn-ghost absolute right-2 top-3 h-8 w-8 px-0">
+              <button type="button" aria-label="Close menu" title="Close menu" onClick={() => setDrawerOpen(false)} className="btn-ghost absolute right-2 top-3 h-8 w-8 px-0">
                 <X className="h-4 w-4" />
               </button>
             </div>

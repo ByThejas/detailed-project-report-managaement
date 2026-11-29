@@ -34,7 +34,7 @@ const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpp
 
 /** One draft per department that still owes documents for this DPR (Awaiting, not N/A). Documents added for this DPR are always asked for. */
 export function requestDrafts(dpr: DprRow, docs: DprDocuments, includeOptional = false): RequestDraft[] {
-  const owed = allDocsOf(docs).filter((d) => statusOf(docs, d.key) === 'Awaiting' && (includeOptional || d.requirement === 'Mandatory' || d.key.startsWith('extra-')));
+  const owed = allDocsOf(docs, dpr.workType ?? 'Station work').filter((d) => statusOf(docs, d.key) === 'Awaiting' && (includeOptional || d.requirement === 'Mandatory' || d.key.startsWith('extra-')));
   const bySource = new Map<string, DocumentSpec[]>();
   for (const d of owed) bySource.set(d.source, [...(bySource.get(d.source) ?? []), d]);
   return [...bySource].map(([department, documents]) => {

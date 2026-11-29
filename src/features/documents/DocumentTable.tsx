@@ -156,7 +156,7 @@ export function DocumentTable({ group, docs, onAdd, onRemove, onNotApplicable, o
                                   {f.name} <span className="text-gray-400">· {formatSize(f.size)}</span>
                                 </span>
                                 {(
-                                  <button type="button" aria-label={`Remove ${f.name}`} className="text-gray-400 hover:text-rose-600" onClick={() => onRemove(spec, i)}>
+                                  <button type="button" aria-label={`Remove ${f.name}`} title={`Remove ${f.name}`} className="text-gray-400 hover:text-rose-600" onClick={() => onRemove(spec, i)}>
                                     <X className="h-3.5 w-3.5" />
                                   </button>
                                 )}

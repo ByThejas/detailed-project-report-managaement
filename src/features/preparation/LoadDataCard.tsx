@@ -3,7 +3,7 @@ import { useToast } from '@/lib/toast';
 import { contentOf } from '@/features/dpr-document/content';
 import type { DprRow } from '@/features/reports/types';
 import { DEFAULT_BCR_INPUTS, DEFAULT_FINANCIALS } from './finance';
-import { EMPTY_LOAD, lf2, existingCapacityText, loadFigures, mvaAddedText, type LoadData } from './load';
+import { EMPTY_LOAD, addedMvaOf, lf2, existingCapacityText, loadFigures, mvaAddedText, type LoadData } from './load';
 import { NumberInput } from './NumberInput';
 import type { Estimate } from './types';
 
@@ -44,9 +44,9 @@ export function LoadDataCard({ dpr, e, onChange }: { dpr: DprRow; e: Estimate; o
           <NumberInput label="Recorded peak load (MW)" value={load.peakMw} onChange={(n) => set({ peakMw: n })} boxed className="w-full" />
         </label>
         <label className="row-span-3 grid grid-rows-subgrid gap-y-1">
-          <span className="label-muted self-end">Capacity replaced (MVA)</span>
-          <NumberInput label="Capacity replaced (MVA)" value={load.replacedMva} onChange={(n) => set({ replacedMva: n })} boxed className="w-full" />
-          <span className="block text-[11px] text-gray-400">0 for an additional transformer</span>
+          <span className="label-muted self-end">Capacity added (MVA)</span>
+          <NumberInput label="Capacity added (MVA)" value={addedMvaOf(load, dpr.capacity)} onChange={(n) => set({ addedMva: n })} boxed className="w-full" />
+          <span className="block text-[11px] text-gray-400">Net MVA the work adds (new less any replaced)</span>
         </label>
         <label className="row-span-3 grid grid-rows-subgrid gap-y-1">
           <span className="label-muted self-end">Power factor</span>

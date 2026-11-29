@@ -50,7 +50,7 @@ export function FixBanner({
               </button>
             )}
             {onNext && (
-              <button type="button" className={`${solved ? 'btn-primary' : 'btn-secondary'} h-7 px-2 text-xs`} onClick={onNext}>
+              <button type="button" title="Go to the next problem" className={`${solved ? 'btn-primary' : 'btn-secondary'} h-7 px-2 text-xs`} onClick={onNext}>
                 {solved ? 'Next problem' : 'Skip to the next problem'}
                 <ArrowRight className="h-3 w-3" aria-hidden />
               </button>
@@ -61,7 +61,7 @@ export function FixBanner({
             </button>
           </div>
         </div>
-        <button type="button" aria-label="Close" className="btn-ghost -mr-2 -mt-1 h-7 w-7 shrink-0 px-0" onClick={onClose}>
+        <button type="button" aria-label="Close" title="Close" className="btn-ghost -mr-2 -mt-1 h-7 w-7 shrink-0 px-0" onClick={onClose}>
           <X className="h-3.5 w-3.5" aria-hidden />
         </button>
       </div>

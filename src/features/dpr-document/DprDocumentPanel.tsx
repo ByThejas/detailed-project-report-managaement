@@ -47,7 +47,7 @@ function TableEditor({ table, onChange, label, fix }: { table: SimpleTable; onCh
   return (
     <div className="mt-2 rounded-md border border-gray-200" data-fix={fix}>
       <div className="flex items-center gap-2 border-b border-gray-100 px-2 py-1.5">
-        <input aria-label={`${label} table title`} className="input h-7 flex-1 text-xs font-medium" value={table.title} onChange={(ev) => onChange({ ...table, title: ev.target.value })} />
+        <input aria-label={`${label} table title`} placeholder="Table title" className="input h-7 flex-1 text-xs font-medium" value={table.title} onChange={(ev) => onChange({ ...table, title: ev.target.value })} />
         <button type="button" className="btn-secondary h-7 px-2 text-xs" onClick={addRow}>
           <Plus className="h-3 w-3" aria-hidden /> Add row
         </button>
@@ -69,11 +69,11 @@ function TableEditor({ table, onChange, label, fix }: { table: SimpleTable; onCh
               <tr key={r} className="border-t border-gray-100">
                 {row.map((v, c) => (
                   <td key={c} className="px-1 py-0.5">
-                    <input aria-label={`${table.columns[c]}, row ${r + 1}`} data-fix-focus={r === 0 && c === 1 ? '' : undefined} className="input h-7 w-full text-xs" value={v} onChange={(ev) => setCell(r, c, ev.target.value)} />
+                    <input aria-label={`${table.columns[c]}, row ${r + 1}`} placeholder={table.columns[c]} data-fix-focus={r === 0 && c === 1 ? '' : undefined} className="input h-7 w-full text-xs" value={v} onChange={(ev) => setCell(r, c, ev.target.value)} />
                   </td>
                 ))}
                 <td className="px-1">
-                  <button type="button" aria-label={`Remove row ${r + 1}`} className="btn-ghost h-7 px-1.5" onClick={() => removeRow(r)}>
+                  <button type="button" aria-label={`Remove row ${r + 1}`} title={`Remove row ${r + 1}`} className="btn-ghost h-7 px-1.5" onClick={() => removeRow(r)}>
                     <Trash2 className="h-3.5 w-3.5" aria-hidden />
                   </button>
                 </td>
@@ -97,11 +97,11 @@ function SalientEditor({ rows, onChange, ctx = null }: { rows: SalientRow[]; onC
           {({ id, button, panel }) => (
             <div data-fix={`salient:${i}`}>
               <div className="grid gap-2 sm:grid-cols-[14rem_1fr_auto]">
-                <input aria-label={`Salient feature ${i + 1} heading`} className="input h-8 text-xs font-medium uppercase" value={r.label} onChange={(ev) => set(i, { label: ev.target.value })} />
-                <textarea id={id} data-fix-focus="" aria-label={`Salient feature ${i + 1}: ${r.label}`} rows={1} style={grow} className={`input min-h-[2rem] py-1.5 ${isOpen(r.value) ? 'border-amber-300' : ''}`} value={r.value} onChange={(ev) => set(i, { value: ev.target.value })} />
+                <input aria-label={`Salient feature ${i + 1} heading`} placeholder="Heading, e.g. Name of work" className="input h-8 text-xs font-medium uppercase" value={r.label} onChange={(ev) => set(i, { label: ev.target.value })} />
+                <textarea id={id} data-fix-focus="" aria-label={`Salient feature ${i + 1}: ${r.label}`} placeholder={`Write the ${(r.label || 'salient feature').toLowerCase()}`} rows={1} style={grow} className={`input min-h-[2rem] py-1.5 ${isOpen(r.value) ? 'border-amber-300' : ''}`} value={r.value} onChange={(ev) => set(i, { value: ev.target.value })} />
                 <div className="flex items-start gap-1">
                   {button && <span className="pt-1">{button}</span>}
-                  <button type="button" aria-label={`Remove ${r.label}`} className="btn-ghost h-8 px-1.5" onClick={() => onChange(rows.filter((_, j) => j !== i))}>
+                  <button type="button" aria-label={`Remove ${r.label}`} title={`Remove ${r.label}`} className="btn-ghost h-8 px-1.5" onClick={() => onChange(rows.filter((_, j) => j !== i))}>
                     <Trash2 className="h-3.5 w-3.5" aria-hidden />
                   </button>
                 </div>
@@ -311,7 +311,7 @@ export function ReportTextPanel({ dpr, estimate, onChange, documents }: Omit<Pro
                         {isOpen(value) && <span className="text-xs text-amber-700">to write</span>}
                         <span className="ml-auto">{button}</span>
                       </div>
-                      <textarea id={id} value={value} onChange={(ev) => setSection(s.key, ev.target.value)} style={grow} className="input min-h-[4.5rem] w-full py-1.5 leading-relaxed" />
+                      <textarea id={id} value={value} placeholder={`Write the ${s.title.toLowerCase()} here, or press Generate to draft it from your documents.`} onChange={(ev) => setSection(s.key, ev.target.value)} style={grow} className="input min-h-[4.5rem] w-full py-1.5 leading-relaxed" />
                       {panel}
                       {'table' in s && <TableEditor fix={`table:${s.key}`} label={s.title} table={content.tables[s.key as TableKey]} onChange={(t) => setTable(s.key as TableKey, t)} />}
                     </div>
@@ -577,7 +577,7 @@ function ConsistencyCard({ checks, content, onAck, onFix }: { checks: CrossCheck
                     <span className="sr-only">{blocking ? 'Blocker: ' : c.severity === 'blocker' ? 'Accepted: ' : 'Warning: '}</span>
                     {c.message}
                   </span>
-                  <button type="button" className="btn-ghost h-7 px-2 text-xs" onClick={() => onFix(gapOfCheck(c))}>
+                  <button type="button" aria-label={`Fix ${c.message}`} title="Go to the field to fix" className="btn-secondary h-7 px-2 text-xs" onClick={() => onFix(gapOfCheck(c))}>
                     Fix <ArrowRight className="h-3 w-3" aria-hidden />
                   </button>
                   {blocking && noting !== c.id && (
@@ -633,7 +633,7 @@ export function GenerateDprPanel({
   const [busy, setBusy] = useState(false);
   const [pdfOpen, setPdfOpen] = useState(false);
   const content = contentOf(dpr, estimate);
-  const checklist = given ?? dprChecklist(estimate, documents, content, checks);
+  const checklist = given ?? dprChecklist(estimate, documents, content, checks, dpr.workType);
   const fix = onFix ?? ((g: Gap) => onGoTo(g.step));
   const gaps = checklist.map((g) => g.label);
   const parts = outline(estimate, documents, content, checklist);
@@ -692,7 +692,7 @@ export function GenerateDprPanel({
               <p className="min-w-[16rem] flex-1">
                 {gaps.length} {gaps.length === 1 ? 'thing is' : 'things are'} still missing; they print as blanks or placeholder text, and the Word file is marked DRAFT. “Fix” takes you to each one in turn and says what to do.
               </p>
-              <button type="button" className="btn-secondary h-7 px-2 text-xs" onClick={() => fix(checklist[0]!)}>
+              <button type="button" title={`Go to: ${checklist[0]!.label}`} className="btn-secondary h-7 px-2 text-xs" onClick={() => fix(checklist[0]!)}>
                 Fix the first one <ArrowRight className="h-3 w-3" aria-hidden />
               </button>
             </div>
@@ -724,7 +724,7 @@ export function GenerateDprPanel({
                         <li key={g.id} className="flex min-h-8 items-center gap-2">
                           <Circle className="h-2 w-2 shrink-0 fill-amber-400 text-amber-400" aria-hidden />
                           <span className="min-w-0 flex-1">{what}</span>
-                          <button type="button" aria-label={`Fix ${what}`} className="btn-ghost h-7 shrink-0 px-2 text-xs" onClick={() => fix(g)}>
+                          <button type="button" aria-label={`Fix ${what}`} title={`Go to: ${what}`} className="btn-secondary h-7 shrink-0 px-2 text-xs" onClick={() => fix(g)}>
                             Fix <ArrowRight className="h-3 w-3" aria-hidden />
                           </button>
                         </li>
@@ -762,9 +762,9 @@ export function GenerateDprPanel({
                 </button>
               )}
               {p.ok ? (
-                <span className="w-12 shrink-0" aria-hidden />
+                <span className="w-14 shrink-0" aria-hidden />
               ) : (
-                <button type="button" aria-label={`Fix ${p.title}`} className="btn-ghost h-7 w-12 shrink-0 px-2 text-xs" onClick={() => (p.gap ? fix(p.gap) : onGoTo(p.step))}>
+                <button type="button" aria-label={`Fix ${p.title}`} title={`Go to: ${p.title}`} className="btn-secondary h-7 w-14 shrink-0 px-2 text-xs" onClick={() => (p.gap ? fix(p.gap) : onGoTo(p.step))}>
                   Fix <ArrowRight className="h-3 w-3" aria-hidden />
                 </button>
               )}

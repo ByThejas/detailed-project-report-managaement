@@ -44,10 +44,11 @@ export const DOCUMENT_GROUPS: DocumentGroup[] = [
       doc('Block Level Diagram', 'Operations', 'Optional'),
       doc('Finished Ground Level (FGL)', 'Operations', 'Optional'),
       doc('Survey Report', 'Operations', 'Optional'),
-      doc('Grid Map', 'P&C', 'Mandatory'),
+      // Optional for station work, mandatory for line work: see requirementFor.
+      doc('Grid Map', 'P&C', 'Optional'),
       // One BOQ workbook holds both electrical and civil sheets. It keeps the old "electrical" key so
       // files already attached under that name still count.
-      doc('Bill of Quantity (BOQ)', 'P&C', 'Mandatory', 'bill-of-quantity-electrical'),
+      doc('Bill of Quantity (BOQ)', 'P&C', 'Optional', 'bill-of-quantity-electrical'),
       doc('Earth-Mat Design', 'R&D', 'Mandatory'),
       doc('SCADA & SAS Details', 'SCADA', 'Optional'),
       doc('Transformer & Feeder Load Details', 'Operations', 'Mandatory'),
@@ -78,6 +79,28 @@ export const DOCUMENT_GROUPS: DocumentGroup[] = [
 ];
 
 export const ALL_DOCUMENTS: DocumentSpec[] = DOCUMENT_GROUPS.flatMap((g) => g.documents);
+
+/** Documents whose requirement depends on the DPR's work type: mandatory for line work only. */
+const MANDATORY_FOR_LINE_WORK = new Set(['grid-map']);
+
+/** Whether a document is mandatory for a DPR of this work type (older DPRs without one count as station work). */
+export function requirementFor(spec: DocumentSpec, workType?: string): Requirement {
+  if (MANDATORY_FOR_LINE_WORK.has(spec.key)) return workType === 'Line work' ? 'Mandatory' : 'Optional';
+  return spec.requirement;
+}
+
+/** The spec with its requirement set for this work type. */
+export const specFor = (spec: DocumentSpec, workType?: string): DocumentSpec => {
+  const requirement = requirementFor(spec, workType);
+  return requirement === spec.requirement ? spec : { ...spec, requirement };
+};
+
+/** The document groups with requirements set for this work type. */
+export const documentGroupsFor = (workType?: string): DocumentGroup[] =>
+  DOCUMENT_GROUPS.map((g) => ({ ...g, documents: g.documents.map((d) => specFor(d, workType)) }));
+
+/** All standard documents with requirements set for this work type. */
+export const allDocumentsFor = (workType?: string): DocumentSpec[] => ALL_DOCUMENTS.map((d) => specFor(d, workType));
 
 /** The nine documents a brownfield DPR is prepared from (DPR Preparation pulls these in). */
 export const PREPARATION_INPUTS = [

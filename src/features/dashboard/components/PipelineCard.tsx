@@ -22,7 +22,12 @@ export function PipelineCard({ stages }: { stages: StageCount[] }) {
         <ol className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-6">
           {stages.map((s) => (
             <li key={s.stage}>
-              <Link to={`/reports?stage=${encodeURIComponent(s.stage)}`} className="group block rounded-sm">
+              <Link
+                to={`/reports?stage=${encodeURIComponent(s.stage)}`}
+                aria-label={`${s.stage}: ${formatNumber(s.count)} ${s.count === 1 ? 'DPR' : 'DPRs'}, ${percentOf(s.count, total)}%. Open in DPR Reports`}
+                title={`Show the ${s.stage} DPRs in DPR Reports`}
+                className="group block rounded-sm"
+              >
                 <span className="flex items-center gap-1.5 text-xs text-gray-500 group-hover:text-gray-900">
                   <span className={`h-1.5 w-1.5 rounded-full ${stageBar[s.stage]}`} aria-hidden />
                   {s.stage}
